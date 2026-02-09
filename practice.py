@@ -49,11 +49,11 @@ class BankAccount:
             print("Insufficient balance for payment.")
         else:
             self.__balance -= amount
-            services = ["Electricity" "Water", "Internet"]
+            services = ["Electricity", "Water", "Internet"]
             
-            idx = int(service_type) - 1 
-            service_name = services[idx]
-            if idx < 2:
+            idx = int(service_type) - 1
+            if 0 <= idx < len(services):
+                service_name = services[idx]
                 print(f"Paid ${amount} for {service_name}. New balance: ${self.__balance}")
             else:
                 print("Not Found Service. Try Again")
