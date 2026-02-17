@@ -1,138 +1,218 @@
-class BankAccount:
-    # constructor
+#class BankAccount
+class BankAccount():
+
+    #Constructor
     def __init__(self, balance, name, secret):
-        self.__balance = balance
+        self._balance = balance
         self.name = name
         self.__secret = secret
-
-    def _receive_money(self, amount):
-        self.__balance += amount
-
-    # --- Methods ---
-    def Check_Balance(self, secret):
-        if self.__secret == secret:
-            print(f"{self.name} remaining balance is {self.__balance}")
+    
+    #Method
+    def _verify_secret(self, secret):
+        return self.__secret == secret
+        
+    def check_balance(self, secret):
+        if secret == self.__secret:
+            print(f'{self.name} remaining balance is ${self._balance}')
         else:
-            print("Incorrect secret")
+            print("\nIncorrect secret!")
 
-    def withdraw(self, secret):
-        amount = float(input("Enter the amount you want to withdraw: "))
+    def withdraw(self,secret):
+        amount = float(input("Enter the amount, you want to withdraw: $"))
         if self.__secret == secret:
-            remain = self.__balance - amount
+            remain = self._balance - amount
             if remain < 0:
-                print("Balance isn't enough to withdraw")
+                print("Balance isn't enough to withdraw!")
             else:
-                self.__balance = remain
-                print("Withdraw succesfully.")
-                print(f"Your remaining balance is {self.__balance}")
-        else:
-            print("Invalid secret.")
-
+                self._balance = remain
+                print('-' * 23)
+                print('| Withdraw succefully |')
+                print('-' * 23)
+                print(f'Your remaining balance is ${self._balance}')
+    
     def deposit(self, secret):
-        amount = float(input("Enter the amount you want to deposit: "))
+        amount = float(input("Enter the amount, you want to deposit: $"))
         if self.__secret == secret:
-            remain = self.__balance + amount
+            remain = self._balance + amount
+            self._balance = remain
+            print('-' * 22)
+            print('| deposit succefully |')
+            print('-' * 22)
+            print(f'Your remaining balance is ${self._balance}')
+
+    def payment(self, secret):
+        print("| 1. Electricity | 2. Water | 3. Internet |")
+        print('-' * 45)
+        service_type = input("Enter the choice: ")
+        amount = float(input("Enter the amount you want to pay: $"))
+        if self.__secret == secret:
+            if amount > self._balance:
+                print("Insufficient balance for payment.")
+            else:
+                self._balance -= amount
+                services = ["Electricity", "Water", "Internet"]
+                
+                idx = int(service_type) - 1
+                if 0 <= idx < len(services):
+                    service_name = services[idx]
+                    print(f"Paid ${amount} for {service_name}. New balance: ${self._balance}")
+                else:
+                    print("Not Found Service. Try Again")
+
+    def transfer(self, secret, account_list):
+        to_name = input("Enter receiver name: ")
+        amount =  float(input("Enter amount to transfer: $"))
+
+        if self.__secret == secret:
+            if amount > self._balance:
+                print("Insufficient balance for transfer.")
+            else:
+                found = False
+                for acc in account_list:
+                    if acc.name == to_name:
+                        acc._balance += amount
+                        self._balance -= amount
+                        print(f"Transferred ${amount} to {to_name} successfully!")
+                        found = True
+                        break
+                if not found:
+                    print("Receiver not found.")
+
+#class Saving Account
+class SavingAccount(BankAccount):
+    
+    #Method
+    def check_balance(self, secret):
+        if self._verify_secret(secret):
+            print(f'Your old balance is ${self._balance}')
+            self._balance += 10
+            print(f'Your saving account has ${self._balance}')
+        else:
+            print("\nIncorrect secret!")
+
+#class Student Bank Account
+class StudentBankAccount(BankAccount):
+
+    #Method
+    def withdraw(self, secret):
+        #super().withdraw(secret)
+        amount = float(input("Enter the amount, you want to withdraw: $"))
+        if amount > 500:
+            print("Maximum withdrawal amount is $500!")
+        elif self._BankAccount__secret == secret:
+            remain = self._balance - amount
             if remain < 0:
-                print("Balance isn't enough to deposit")
+                print("Balance isn't enough to withdraw!")
             else:
-                self.__balance = remain
-                print("deposit succesfully.")
-                print(f"Your remaining balance is {self.__balance}")
-        else:
-            print("Invalid secret.")
+                self._balance = remain
+                print('-' * 23)
+                print('| Withdraw successfully |')
+                print('-' * 23)
+                print(f'Your remaining balance is  ${self._balance}')
+
+#Class Premium Saving
+class PremiumSaving(SavingAccount):
     
-    def payment(self):
-        service_type = input("Enter | 1. Electricity | 2. Water | 3. Internet | :")
-        amount = float(input("Enter the amount you want to pay: "))
-        
-        if amount > self.__balance:
-            print("Insufficient balance for payment.")
-        else:
-            self.__balance -= amount
-            services = ["Electricity", "Water", "Internet"]
-            
-            idx = int(service_type) - 1
-            if 0 <= idx < len(services):
-                service_name = services[idx]
-                print(f"Paid ${amount} for {service_name}. New balance: ${self.__balance}")
-            else:
-                print("Not Found Service. Try Again")
-            
-    
-    def transfer(self, to_name, amount, secret, account_list):
-        if secret != self.__secret:
-            print("Incorrect secret!")
+    #Method
+    def deposit(self, secret):
+        amount = float(input("Enter the amount, you want to deposit: $"))
+        interest = amount * 0.02
+        if self._BankAccount__secret == secret:
+            remain = self._balance + amount + interest
+            self._balance = remain
+            print('-' * 22)
+            print('| deposit succefully |')
+            print('-' * 22)
+            print(f'Your priemiun saving account has ${self._balance} with interest 2% ${interest}  of amount')
+
+#class Business Account
+class BusinessAccount(BankAccount):
+    #Method
+    def take_loan(self):
+        amount = float(input("Enter the loan amount: $"))
+        interest_rate = 0.7
+        total_payment = amount + (amount * interest_rate / 100)
+        print("Borrower Name:", self.name)
+        print("Loan Amount:", amount)
+        print(f'Interest Rate: {interest_rate}%')
+        print("Total Payment:", total_payment)
+
+        choice = input("Do you borrow money? (yes/no): ")
+        if choice == 'yes':
+            self._balance += amount
+            print(f'\nYour Business Account has ${self._balance}')
+        elif choice == 'no':
             return
 
-        if amount > self.__balance:
-            print("You don't have enough money!")
-            return
-
-        receiver = None
-        for acc in account_list:
-            if acc.name == to_name:
-                receiver = acc
-                break
-
-        if receiver:
-            self.__balance -= amount
-            receiver._receive_money(amount)
-            print(f"Transferred ${amount} to {to_name} successfully!")
-        else:
-            print("Receiver not found.")
-        
 #Create Objects
+
 dara = BankAccount(1000, "dara", "1234")
 visal = BankAccount(2000, "visal", "5678")
-account_list = [dara, visal]
-
-print("Welcome to the Bank Account Management System!")
+viva = SavingAccount(3000, "viva", "8765")
+vanak = StudentBankAccount(1500, "vanak", "4321")
+jusit = PremiumSaving(5000, "jusit", "9876")
+kiki = BusinessAccount(12000, "kiki", "0987")
+account_list = [dara, visal, viva, vanak, jusit, kiki]
 
 while True:
-    name = input("\nEnter your name: ")
+    print('-'*86)
+    print("\nWelcome to the Bank Account!\n")
+    print('-'*86)
+    print("| 1. Bank Account | 2. Saving Account | 3. Student Bank Account |")
+    print('-'*86)
+    print("| 4. Premium Saving Account | 5. Business Account |")
+    print('-'*86)
+    login = input("Enter the choice: ")
+    name = input("Enter your name: ")
     secret = input("Enter your secret: ")
-    
-    current_acc = None
-    #Login
+
+    acc_login = None
     for acc in account_list:
-        if acc.name == name and acc._BankAccount__secret == secret:
-            current_acc = acc
+        if name == acc.name and acc._verify_secret(secret):
+            acc_login = acc
             break
     
-    if current_acc:
-        print(f"\nWelcome, {current_acc.name}!")
-        while True:
-            print(80*"-")
-            choice = input("1. Balance | 2. Withdraw | 3. Deposit | 4. Payment | 5. Transfer | 6. Logout : ")
-            
-            if choice == "1":
-                print(80*"-")
-                current_acc.Check_Balance(secret)
-            elif choice == "2":
-                print(80*"-")
-                current_acc.withdraw(secret)
-            elif choice == "3":
-                print(80*"-")
-                current_acc.deposit(secret)
-            elif choice == "4":
-                print(80*"-")
-                current_acc.payment() 
-            elif choice == "5":
-                print(80*"-")
-                to_name = input("Enter receiver name: ")
-                if to_name == current_acc.name:
-                    print("Not found. Try Again")
-                else:
-                    try:
-                        amt = float(input("Enter amount to transfer: "))
-                        current_acc.transfer(to_name, amt, secret, account_list)
+    account_bank ={1:"Bank Account", 2:"Saving Account", 3:"Student Bank Account", 4:"Saving Account", 5:"Business Account"}
 
-                    except ValueError:
-                        print("Please enter a valid number.")
-            elif choice == "6":
-                print(100*"-")
-                print("Logging out...")
-                break
+
+    if acc_login is not None:
+
+        if login == '1' or login == '2' or login == '3' or login == '4' or login == '5':
+            print(f"\nWelcome {account_bank[int(login)]}, {acc_login.name}!")
+            while True:
+                print('-'*86)
+                print('| 1. Check Balance | 2. Withdraw | 3. Deposit | 4. Payment | 5. Transfer | 6. logout |')
+                print('-'*86)
+                if login == '5':
+                    print("| 7. Take Loan |")
+                    print('-'*86)
+
+                choice = input('Enter the choice: ')
+                if choice == '1':
+                    print('-'*86)
+                    acc_login.check_balance(secret)
+                elif choice == '2':
+                    print('-'*86)
+                    acc_login.withdraw(secret)
+                elif choice == '3':
+                    print('-'*86)
+                    acc_login.deposit(secret)
+                elif choice == '4':
+                    print('-'*86)
+                    acc_login.payment(secret)
+                elif choice == '5':
+                    print('-'*86)
+                    acc_login.transfer(secret, account_list)
+                elif choice == '6':
+                    print('-'*86)
+                    print("Logging out...")
+                    break
+                elif choice == '7' and login == '5':
+                    print('-'*86)
+                    acc_login.take_loan()
+                else:
+                    print('-'*86)
+                    print("Enter the choice, again!!")
+
     else:
-        print(100*"-")
-        print("Invalid Name or Secret.")
+            print("\nIncorrect secret!")
